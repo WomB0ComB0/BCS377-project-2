@@ -85,6 +85,7 @@ cp .env.example .env
 ```bash
 GEMINI_API_KEY=your-google-gemini-api-key
 JWT_SECRET=replace-this-with-a-long-random-secret
+SEED_TEST_USER=false
 ```
 
 4. Run the app in development:
@@ -123,14 +124,18 @@ Create a free Render Web Service connected to this GitHub repository. This repo 
   - `JWT_SECRET`
   - `DATABASE_PATH=data/study-coach.sqlite`
   - `GEMINI_MODEL=gemini-2.5-flash`
+  - `SEED_TEST_USER=true`
+  - `TEST_USER_USERNAME=professor`
+  - `TEST_USER_EMAIL=professor@example.com`
+  - `TEST_USER_PASSWORD=password123`
 
 Do not enter payment details; the free web service tier is enough for this project.
 
-After deployment, open the Render URL, create the test account below, ask one tutor question, and confirm the session appears in the history list. Submit the GitHub repository URL, Render web app URL, and the test credentials.
+After deployment, open the Render URL, sign in with the seeded test account below, ask one tutor question, and confirm the session appears in the history list. Submit the GitHub repository URL, Render web app URL, and the test credentials.
 
 ## Suggested Test Account
 
-For submission, create this account on the deployed app before sharing the URL:
+For submission, this account is automatically created on the deployed app when `SEED_TEST_USER=true`:
 
 - Username: `professor`
 - Email: `professor@example.com`

@@ -4,7 +4,14 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { publicUser, hashPassword, requireAuth, signToken, verifyPassword } from "./auth.js";
+import {
+  publicUser,
+  hashPassword,
+  hashPasswordSync,
+  requireAuth,
+  signToken,
+  verifyPassword,
+} from "./auth.js";
 import { createDatabase } from "./db.js";
 import { generateTutorResponse as defaultGenerateTutorResponse } from "./gemini.js";
 
@@ -49,15 +56,60 @@ function sessionFromRow(row) {
   };
 }
 
+function resolveSeedTestUser(seedTestUser) {
+  if (seedTestUser) {
+    return seedTestUser;
+  }
+
+  if (process.env.SEED_TEST_USER !== "true") {
+    return null;
+  }
+
+  return {
+    username: process.env.TEST_USER_USERNAME || "professor",
+    email: process.env.TEST_USER_EMAIL || "professor@example.com",
+    password: process.env.TEST_USER_PASSWORD || "password123",
+  };
+}
+
+function seedTestAccount(db, seedTestUser) {
+  const seed = resolveSeedTestUser(seedTestUser);
+  if (!seed) {
+    return;
+  }
+
+  const username = cleanText(seed.username);
+  const email = normalizeEmail(seed.email);
+  const password = String(seed.password || "");
+
+  if (!username || !email || password.length < 6) {
+    throw new Error("Invalid seeded test user configuration.");
+  }
+
+  const existing = db.prepare("SELECT id FROM users WHERE email = ?").get(email);
+  if (existing) {
+    return;
+  }
+
+  db.prepare("INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)").run(
+    username,
+    email,
+    hashPasswordSync(password),
+  );
+}
+
 export function createApp({
   databasePath,
   jwtSecret = process.env.JWT_SECRET || "dev-secret-change-me",
   generateTutorResponse = defaultGenerateTutorResponse,
   staticDir = path.resolve(__dirname, "../dist"),
+  seedTestUser,
 } = {}) {
   const app = express();
   const db = createDatabase(databasePath);
   const protect = requireAuth(db, jwtSecret);
+
+  seedTestAccount(db, seedTestUser);
 
   app.locals.db = db;
   app.use(cors());
@@ -181,4 +233,3 @@ export function createApp({
 
   return app;
 }
-

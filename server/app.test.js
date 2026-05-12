@@ -18,6 +18,7 @@ async function startServer(t, options = {}) {
       options.generateTutorResponse ??
       (async ({ subject, question, style }) =>
         `Mock ${style} help for ${subject}: ${question}`),
+    seedTestUser: options.seedTestUser,
   });
 
   t.after(() => {
@@ -99,6 +100,36 @@ test("signin accepts valid credentials and rejects invalid credentials", async (
     password: "wrong-password",
   });
   assert.equal(invalid.status, 401);
+});
+
+test("seeded test user can sign in when demo seeding is enabled", async (t) => {
+  const { request } = await startServer(t, {
+    seedTestUser: {
+      username: "professor",
+      email: "professor@example.com",
+      password: "password123",
+    },
+  });
+
+  const signin = await request("POST", "/api/auth/signin", {
+    email: "professor@example.com",
+    password: "password123",
+  });
+
+  assert.equal(signin.status, 200);
+  assert.equal(signin.body.user.username, "professor");
+  assert.ok(signin.body.token);
+});
+
+test("disabled test user seeding does not create demo credentials", async (t) => {
+  const { request } = await startServer(t);
+
+  const signin = await request("POST", "/api/auth/signin", {
+    email: "professor@example.com",
+    password: "password123",
+  });
+
+  assert.equal(signin.status, 401);
 });
 
 test("protected routes reject missing bearer tokens", async (t) => {

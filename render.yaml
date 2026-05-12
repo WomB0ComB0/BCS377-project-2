@@ -12,8 +12,15 @@ services:
         value: data/study-coach.sqlite
       - key: GEMINI_MODEL
         value: gemini-2.5-flash
+      - key: SEED_TEST_USER
+        value: "true"
+      - key: TEST_USER_USERNAME
+        value: professor
+      - key: TEST_USER_EMAIL
+        value: professor@example.com
+      - key: TEST_USER_PASSWORD
+        value: password123
       - key: JWT_SECRET
         generateValue: true
       - key: GEMINI_API_KEY
         sync: false
-
