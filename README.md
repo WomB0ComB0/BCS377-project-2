@@ -2,6 +2,8 @@
 
 AI Study Coach is a full-stack GenAI tutoring app. Students can create an account, sign in, ask study questions, choose a response style, and review recent AI tutoring sessions.
 
+https://github.com/user-attachments/assets/e4892448-275e-4634-8a07-f89ee68bd8e3
+
 ## Features
 
 - Sign up and sign in pages
